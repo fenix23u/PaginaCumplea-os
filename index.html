@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Feliz Cumpleaños María</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            /* Fondo degradado alegre */
+            background: linear-gradient(135deg, #ffe4e1, #fff9c4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: start;
+            min-height: 100vh;
+            padding: 30px 15px 50px 15px;
+        }
+
+        #titulo {
+            font-family: 'Pacifico', cursive;
+            font-size: 32px;
+            text-align: center;
+            color: #ff6f61;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.2);
+            min-height: 160px;
+            white-space: pre-line;
+        }
+
+        .gif-container {
+            position: relative;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .gif-container img {
+            width: 80vw; 
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0px 6px 15px rgba(0,0,0,0.25);
+        }
+
+        .boton-redondo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            position: absolute;
+            right: 15px;
+            bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .boton-redondo:hover {
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="titulo"></h1>
+
+    <div class="gif-container">
+        <img id="gif" src="" alt="GIF Cumpleaños">
+        <button id="boton" class="boton-redondo" onclick="siguienteGif()">→</button>
+    </div>
+
+    <!-- Música de fondo -->
+    <audio id="musica" loop>
+        <source src="Musica/MusicaDedicatoria.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <script>
+        const musica = document.getElementById("musica");
+        musica.volume = 0.2; // volumen suave
+        let musicaIniciada = false;
+
+        const gifs = [
+            { src: "PAQUETE GIF/FelizCumple.gif", texto: "¡Feliz Cumpleaños María! 🎉 Hoy es tu día especial, que sea lleno de alegría y sorpresas ✨" },
+            { src: "PAQUETE GIF/PatitoPensando.gif", texto: "Hmm… 🤔 estoy investigando qué regalo perfecto podría hacerte hoy 🎁" },
+            { src: "PAQUETE GIF/RegaloCreativo.gif", texto: "Podría ser un regalo hecho por mis propias manos… aunque no prometo que salga perfecto 😅" },
+            { src: "PAQUETE GIF/NoHagoNadaCreativo.gif", texto: "Ay, pero soy un desastre con las manualidades 😢… ¡soy pésimo en eso!" },
+            { src: "PAQUETE GIF/Comida.gif", texto: "Mejor te cocinaré algo delicioso y te invitaré a comer 😋, porque como dicen: Barriga llena, corazón contento" },
+            { src: "PAQUETE GIF/Hechado.gif", texto: "Después de comer, podríamos ver alguna película juntos 🍿… suena bien, ¿no?" },
+            { src: "PAQUETE GIF/Triste.gif", texto: "Pero espera… 😔 tú vives muy lejos, eso complica las cosas" },
+            { src: "PAQUETE GIF/Dinero.gif", texto: "Podría enviarte dinero 💸… aunque me tocaría ahorrar mucho 😅" },
+            { src: "PAQUETE GIF/Enojado.gif", texto: "Jeje, pensando… pero soy pobre ahora 😅… ay, qué dilema" },
+            { src: "PAQUETE GIF/Yase.gif", texto: "¡Ya sé, ya sé! 😅 Mejor te escribo con el corazón ❤️… eso se me da mucho mejor ✨" },
+            { src: "PAQUETE GIF/Escribiendo.gif", texto: "Aunque estés lejos, quería aprovechar este día para recordarte lo especial que eres para mí ❤️\nA veces peleamos o discutimos, pero siempre encontramos la manera de hablar, reírnos y contarnos todo como siempre 😌" },
+            { src: "PAQUETE GIF/Gatos.gif", texto: "Siento que nuestra amistad es de esas que ni la distancia puede romper 🐾\nMe encanta que podamos ser sinceros, apoyarnos en todo y compartir momentos, aunque sea por mensajes o llamadas 💌\nGracias por ser alguien en quien siempre puedo confiar 😺" },
+            { src: "PAQUETE GIF/Abrazo.gif", texto: "Espero que este día esté lleno de alegría, sorpresas lindas y todo lo que mereces 🎉\nTe mando un abrazo enorme lleno de cariño 🤗, hasta que podamos vernos, hablar y jugar como siempre lo haciamos antes.\n\nCon mucho cariño,\nIsaac ❤️" }
+        ];
+
+        let indice = 0;
+        const titulo = document.getElementById("titulo");
+        const gif = document.getElementById("gif");
+        const boton = document.getElementById("boton");
+        let intervaloTexto;
+
+        function escribirTexto(texto) {
+            if (intervaloTexto) clearInterval(intervaloTexto);
+            titulo.innerHTML = "";
+            let i = 0;
+            intervaloTexto = setInterval(() => {
+                titulo.innerHTML += texto.charAt(i);
+                i++;
+                if (i >= texto.length) clearInterval(intervaloTexto);
+            }, 50);
+        }
+
+        // Inicializa primer GIF
+        gif.src = gifs[indice].src;
+        escribirTexto(gifs[indice].texto);
+
+        function siguienteGif() {
+            // Iniciar música al pasar del primer GIF
+            if (!musicaIniciada && indice === 0) {
+                musica.play();
+                musicaIniciada = true;
+            }
+
+            indice++;
+            if (indice >= gifs.length) {
+                indice = gifs.length - 1;
+                boton.style.display = "none";
+            }
+
+            gif.src = gifs[indice].src;
+            escribirTexto(gifs[indice].texto);
+        }
+    </script>
+
+</body>
+</html>
